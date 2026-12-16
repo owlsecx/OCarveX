@@ -19,7 +19,7 @@ magic-signature carving · fragment reconstruction · strings &amp; IOCs · entr
 
 ---
 
-> ⚠️ **AUTHORISED FORENSIC USE ONLY.** Carve only data you are permitted to analyse.
+> ⚠️ **AUTHORISED USE ONLY** — Carve only data you are permitted to analyse. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -52,6 +52,12 @@ run against a blob immediately.
 - **Hex inspector** and **batch carving** over a directory
 - **Reports** — JSON / TXT plus a carved-file manifest
 - Interactive menu-driven TUI; CLI options (`-o`, `--no-color`, `-V`)
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
 
 ## 📥 Install
 
