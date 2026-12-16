@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OCarveX
+GenericName=Binary File Carver & Forensic Extractor
+Comment=Binary file carver & forensic extractor — magic-signature carving, fragment reconstruction, strings/IOCs, entropy & hashes, hex inspector, JSON/TXT reports
+Exec=x-terminal-emulator -e bash -c "OCarveX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OForensics;
+Keywords=OCarveX;owlsec;carving;forensics;binary;magic;entropy;extract;
+StartupNotify=true
