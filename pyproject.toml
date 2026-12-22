@@ -8,7 +8,7 @@ version = "1.0"
 description = "Binary file carver & forensic extractor — carves embedded files from binary streams by magic signature (header/footer/size rules), reconstructs fragments, extracts strings and IOCs, computes Shannon entropy and hashes, provides a hex inspector and batch carving, and writes JSON/TXT reports with a manifest"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["carving", "forensics", "binary", "magic", "entropy", "ioc", "extract", "owlsec"]
 classifiers = [
