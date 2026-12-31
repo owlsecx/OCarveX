@@ -86,3 +86,13 @@ CARVING_RULES: List[CarvingRule] = [
 ]
 
 _MAX_HDR_LEN = max(len(r.header) for r in CARVING_RULES)
+
+# rule name → format whose structure gives the exact end (extent.py)
+KINDS = {
+    "JPEG Image": "jpeg", "PNG Image": "png", "GIF Image (87a)": "gif", "GIF Image (89a)": "gif", "BMP Image": "bmp",
+    "PDF Document": "pdf", "ZIP Archive": "zip", "GZIP Archive": "gzip", "BZIP2 Archive": "bzip2", "RAR Archive": "rar",
+    "XZ Archive": "xz", "7-Zip Archive": "7z", "Linux ELF": "elf", "Windows PE/EXE": "pe", "Java Class": "class",
+    "MP3 ID3": "mp3", "MP3 Frame": "mp3", "RIFF (WAV/AVI)": "riff", "Matroska MKV": "mkv", "OGG": "ogg",
+    "RTF Document": "rtf", "MS Office OLE2": "ole", "PostScript": "ps", "SQLite DB": "sqlite", "Photoshop PSD": "psd",
+    "TIFF LE": "tiff", "TIFF BE": "tiff", "JPEG 2000": "mp4", "WebP": "webp", "DEX (Android)": "dex",
+}

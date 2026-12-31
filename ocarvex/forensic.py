@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from .carver import rule_files
 from collections import Counter
 from typing import Dict, List
+from itertools import islice
 import math
+import mmap
 import os
 import re
 
@@ -17,6 +20,27 @@ from .ioc import extract_iocs
 # ═══════════════════════════════════════════════════════════════
 # FORENSIC ANALYSIS
 # ═══════════════════════════════════════════════════════════════
+
+
+def second_files(path: str) -> Dict[str, int]:
+    """Categories of complete files that stand behind the end of the file itself."""
+    found: List = []
+    if not os.path.getsize(path):
+        return {}
+    with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+        for rule in CARVING_RULES:
+            for off, size, whole, _ext in islice(rule_files(data, rule), 50):
+                if whole:
+                    found.append((off, size, rule.category))
+    own = [(size, cat) for off, size, cat in found if off == 0]
+    if not own:
+        return {}
+    end = max(own)[0]
+    cats: Dict[str, int] = {}
+    for off, _size, cat in found:
+        if off >= end:
+            cats[cat] = cats.get(cat, 0) + 1
+    return cats
 
 
 def forensic_scan(path: str, cfg: OCarveConfig) -> Dict:
@@ -148,15 +172,10 @@ def forensic_scan(path: str, cfg: OCarveConfig) -> Dict:
                 p = c / total_bytes
                 global_ent -= p * math.log2(p)
 
-    # Polyglot check
-    cats = {}
-    for rname, hits in sig_hits.items():
-        if hits:
-            for rule in CARVING_RULES:
-                if rule.name == rname:
-                    cats[rule.category] = cats.get(rule.category, 0) + sig_total.get(rname, len(hits))
-                    break
-    polyglot = len(cats) >= 2
+    # Polyglot check — signatures alone prove nothing: two letters like "BM"
+    # occur in every large file, so only complete files count
+    cats = second_files(path)
+    polyglot = bool(cats)
 
     # Signature list
     sig_list = [{"name": n, "hits": sig_total.get(n, len(h)),

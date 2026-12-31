@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .interrupt import single_interrupt
 import argparse
 import sys
 
@@ -28,6 +29,7 @@ def main() -> None:
         set_no_color(True)
     if args.output_dir:
         _CFG.output_dir = clean_path(args.output_dir)
+    single_interrupt()
     try:
         main_menu()
     except KeyboardInterrupt:

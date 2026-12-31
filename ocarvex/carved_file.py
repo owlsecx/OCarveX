@@ -16,9 +16,10 @@ class CarvedFile:
     """A file found in the binary stream (offset/size only — the bytes are
     written straight from the read-only mmap, never held in RAM)."""
     def __init__(self, rule: CarvingRule, offset: int, chunk: bytes,
-                 ext: Optional[str] = None):
+                 ext: Optional[str] = None, complete: bool = True):
         self.rule    = rule
         self.offset  = offset
+        self.state   = "complete" if complete else "cut or damaged"
         self.size    = len(chunk)
         self.ext     = ext or rule.ext
         self.entropy = shannon_entropy(chunk[:65536])
@@ -32,6 +33,7 @@ class CarvedFile:
             "category": self.rule.category,
             "ext":      self.ext,
             "offset":   hex(self.offset),
+            "state":    self.state,
             "size":     self.size,
             "size_human": fmt_size(self.size),
             "entropy":  round(self.entropy, 4),

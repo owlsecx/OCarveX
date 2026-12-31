@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .html_report import report_page
 from typing import Dict, List
 import json
 import os
@@ -23,6 +24,16 @@ def save_report_json(report: Dict, out_dir: str,
         json.dump(report, f, indent=2, ensure_ascii=False)
     return path
 
+def save_report_html(report: Dict, out_dir: str,
+                     name: str = "") -> str:
+    os.makedirs(out_dir, exist_ok=True)
+    fname = f"ocarvex_{safe_name(name)}_{ts_compact()}.html" if name else \
+            f"ocarvex_{ts_compact()}.html"
+    path  = os.path.join(out_dir, fname)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(report_page(report))
+    return path
+
 def save_report_txt(report: Dict, carved: List[Dict],
                     out_dir: str, name: str = "") -> str:
     os.makedirs(out_dir, exist_ok=True)
@@ -41,14 +52,15 @@ def save_report_txt(report: Dict, carved: List[Dict],
         f.write(f"Size      : {t.get('size_human','')}\n")
         f.write(f"MD5       : {h.get('md5','')}\n")
         f.write(f"SHA256    : {h.get('sha256','')}\n")
-        f.write(f"Entropy   : {e.get('global','')}  [{e.get('level','').upper()}]\n")
+        if e:
+            f.write(f"Entropy   : {e.get('global','')}  [{e.get('level','').upper()}]\n")
         f.write(f"\n{'─' * 60}\n")
         f.write(f"Carved Files ({len(carved)})\n{'─' * 60}\n")
         for i, c in enumerate(carved, 1):
             f.write(f"  {i:3d}.  {c['type'][:30]:<32}"
                     f"@ {c['offset']}  "
                     f"size={c['size_human']}  "
-                    f"H={c['entropy']:.3f}  "
+                    f"H={c['entropy']:.3f}  {c['state']}  "
                     f"sha256={c.get('sha256', c['md5'])}\n")
         f.write(f"\n{'─' * 60}\n")
         iocs = report.get("iocs", {})

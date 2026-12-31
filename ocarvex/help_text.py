@@ -19,7 +19,7 @@ def show_help():
     sections = [
         ("DESCRIPTION", [
             "File carving: extract embedded files from binary",
-            "streams using magic signatures and footer markers.",
+            "streams using magic signatures and their structure.",
         ]),
         ("MODES", [
             "[1] Carve File       — extract all embedded files",
@@ -35,8 +35,8 @@ def show_help():
             "JPEG · PNG · GIF · PDF · ZIP · RAR · GZIP · ELF",
             "PE/EXE · MP3 · RIFF · MKV · Java · RTF · OLE",
             f"SQLite · BMP · TIFF · PSD — {len(CARVING_RULES)} file types",
-            "Exact sizes from format headers: BMP, RIFF, PE,",
-            "GZIP (stream end), ZIP (EOCD + comment)",
+            "The structure of every format is followed to its end;",
+            "each file is marked complete or cut",
         ]),
         ("ENTROPY GUIDE", [
             color("< 4.0   ", C.GREEN)  + "Plain text / structured",

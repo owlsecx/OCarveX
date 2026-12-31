@@ -12,6 +12,7 @@ class OCarveConfig:
         self.carved_subdir:      str  = "carved"
         self.save_json:          bool = True
         self.save_txt:           bool = True
+        self.save_html:          bool = True
         self.extract_files:      bool = True
         self.max_carve_per_type: int  = 50
         self.min_carved_size:    int  = 64

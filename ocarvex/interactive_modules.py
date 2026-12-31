@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .report_save import save_report_html
 from typing import Dict, List, Optional
 import json
 import os
@@ -80,7 +81,8 @@ def module_carve_file():
                   color(c.rule.name[:28].ljust(30), C.WHITE) +
                   color(f"  @ {hex(c.offset):<10}", C.CYAN) +
                   color(fmt_size(c.size).rjust(10), C.YELLOW) +
-                  color(f"  H={c.entropy:.3f}", ec))
+                  color(f"  H={c.entropy:.3f}", ec) +
+                  color(f"  {c.state}", C.GREEN if c.state == "complete" else C.ORANGE))
 
     if carved_dir and not carved:
         try: os.rmdir(carved_dir)            # nothing carved — no empty dirs
@@ -115,6 +117,10 @@ def module_carve_file():
         tp = save_report_txt(report, carved_dicts,
                              cfg.output_dir, os.path.basename(path))
         ok(f"TXT : {tp}")
+    if cfg.save_html:
+        hp = save_report_html(report, cfg.output_dir,
+                              os.path.basename(path))
+        ok(f"HTML: {hp}")
 
 def module_forensic_scan():
     global _LAST_REPORT
@@ -155,7 +161,7 @@ def module_forensic_scan():
     row("Hot zones",e.get("zones", 0),
         val_color=C.ORANGE if e.get("zones",0) else C.DIM)
 
-    section(f"Signatures  ({len(sl)} types found)")
+    section(f"Signatures  ({len(sl)} types found, first bytes only)")
     for s in sl:
         for rule in CARVING_RULES:
             if rule.name == s["name"]:
@@ -170,7 +176,7 @@ def module_forensic_scan():
 
     poly = report.get("polyglot", {})
     if poly.get("detected"):
-        alert(f"Polyglot detected — categories: "
+        alert(f"Another file stands behind the end of this one — "
               f"{list(poly.get('categories',{}).keys())}")
 
     iocs = report.get("iocs", {})
@@ -189,6 +195,10 @@ def module_forensic_scan():
         tp = save_report_txt(report, [], cfg.output_dir,
                              os.path.basename(path))
         ok(f"TXT : {tp}")
+    if cfg.save_html:
+        hp = save_report_html(report, cfg.output_dir,
+                              os.path.basename(path))
+        ok(f"HTML: {hp}")
 
 def module_hex_inspector():
     clear(); banner()
@@ -397,6 +407,8 @@ def module_batch_carve():
         p = save_report_json({"batch": summary}, cfg.output_dir,
                              "batch")
         ok(f"JSON: {p}")
+    if cfg.save_html:
+        ok(f"HTML: {save_report_html(_LAST_REPORT, cfg.output_dir, 'batch')}")
 
 def module_last_report():
     clear(); banner()
@@ -448,6 +460,7 @@ def module_settings():
     row("Carved subdir",   cfg.carved_subdir)
     row("Save JSON",       cfg.save_json)
     row("Save TXT",        cfg.save_txt)
+    row("Save HTML",       cfg.save_html)
     row("Hex width",       cfg.hex_width)
     row("Hex rows",        cfg.hex_rows)
 
@@ -483,6 +496,7 @@ def module_settings():
             warn(f"Output directory unchanged ({e})")
     cfg.save_json          = _prompt_bool("Save JSON reports?", cfg.save_json)
     cfg.save_txt           = _prompt_bool("Save TXT reports?",  cfg.save_txt)
+    cfg.save_html          = _prompt_bool("Save HTML reports?", cfg.save_html)
     cfg.hex_width          = _prompt_int("Hex dump width",  cfg.hex_width, 8, 32)
     cfg.hex_rows           = _prompt_int("Hex dump rows",   cfg.hex_rows,  4, 256)
     print()
